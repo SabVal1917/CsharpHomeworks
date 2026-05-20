@@ -32,6 +32,7 @@ internal class Program
         Console.WriteLine("6. Удалить задачу");
         Console.WriteLine("7. Изменить статус задачи");
         Console.WriteLine("8. Найти задачу по названию");
+        Console.WriteLine("9. Полностью изменить задачу");
         Console.WriteLine("0. Выход");
         Console.WriteLine();
     }
@@ -63,6 +64,9 @@ internal class Program
                 break;
             case "8":
                 SearchTaskByTitle(taskManager);
+                break;
+            case "9":
+                EditTask(taskManager);
                 break;
             case "0":
                 isRunning = false;
@@ -216,6 +220,48 @@ internal class Program
         var tasks = taskManager.SearchByTitle(input ?? string.Empty);
         
         taskManager.ShowTasks(tasks, "Найденные задачи: ");
+    }
+    static void EditTask(TaskManager taskManager)
+    {
+        taskManager.ShowAllTasks();
+        Console.Write("Введите номер задачи для редактирования: ");
+        string? input = Console.ReadLine();
+
+        if (!int.TryParse(input, out int number))
+        {
+            Console.WriteLine("Некорректный номер задачи.");
+            return;
+        }
+
+        Console.Write("Введите новое название задачи: ");
+        string? newTitle = Console.ReadLine();
+
+        Console.Write("Введите новое описание задачи: ");
+        string? newDescription = Console.ReadLine();
+
+        Priority newPriority = ReadPriority();
+
+        TaskItemStatus newStatus = ReadStatus();
+
+        try
+        {
+            bool isEdited = taskManager.EditTaskByNumber(
+                number,
+                newTitle ?? string.Empty,
+                newDescription ?? string.Empty,
+                newPriority,
+                newStatus
+            );
+
+            if (isEdited)
+                Console.WriteLine("Задача изменена.");
+            else
+                Console.WriteLine("Задача с таким номером не найдена.");
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Ошибка ввода: {ex.Message}");
+        }
     }
 };
 

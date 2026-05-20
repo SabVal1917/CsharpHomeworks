@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using System.Reflection.PortableExecutable;
 using TaskHub.Models;
 
@@ -55,10 +56,28 @@ public class TaskManager
     {
         if (string.IsNullOrWhiteSpace(titlePart))
             return new List<TaskItem>();
-        return _tasks.Where(task => task.Title.Contains(titlePart, StringComparison.OrdinalIgnoreCase)).ToList();
+        return Search(task =>
+            task.Title.Contains(titlePart, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public List<TaskItem> SearchByStatus(TaskItemStatus status) 
+    {
+        return Search(task => task.Status == status);
+    }
+
+    public List<TaskItem> SearchByPriority(Priority priority)
+    {
+        return Search(task => task.Priority == priority);
     }
 
 
+    public List<TaskItem> Search(Predicate<TaskItem> predicate) 
+    {
+        if (predicate == null)
+            throw new ArgumentNullException(nameof(predicate), "Условие поиска не может быть null.");
+
+        return _tasks.FindAll(predicate);
+    }
 
     public void ShowTasks(IEnumerable<TaskItem> tasks, string message) {
         var taskList = tasks.ToList();
@@ -72,6 +91,27 @@ public class TaskManager
         {
             Console.WriteLine($"{i + 1}. {taskList[i]}");
         }
+    }
+
+    public bool EditTaskByNumber(
+        int number,
+        string newTitle,
+        string newDescription,
+        Priority newPriority,
+        TaskItemStatus newStatus
+    )
+    {
+        int index = number - 1;
+        if (index < 0 || index >= _tasks.Count)
+            return false;
+
+        TaskItem task = _tasks[index];
+        task.Title = newTitle;
+        task.Description = newDescription;
+        task.Priority = newPriority;
+        task.Status = newStatus;
+
+        return true;
     }
 
 }
