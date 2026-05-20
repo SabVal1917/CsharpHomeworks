@@ -113,5 +113,9 @@ public class TaskManager
 
         return true;
     }
-
+    public void ReplaceTasks(IEnumerable<TaskItem> tasks)
+    {
+        _tasks.Clear();
+        _tasks.AddRange(tasks);
+    }
 }
