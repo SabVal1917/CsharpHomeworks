@@ -8,16 +8,19 @@ internal class Program
     private const string FilePath = "tasks.json";
     static async Task Main(string[] args)
     {
-        TaskManager taskManger = new TaskManager();
-        bool isRunning = true;
+        TaskManager taskManager = new TaskManager();
         Console.WriteLine("Добро пожаловать в таск-менеджер! ");
+        using DeadlineWatcher deadlineWatcher = new DeadlineWatcher(taskManager);
+        deadlineWatcher.Start();
+
+        bool isRunning = true;
 
         while (isRunning)
         {
             ShowMenu();
             Console.WriteLine("Введите команду");
             string? input = Console.ReadLine();
-            isRunning = await ExecuteCommand(input, taskManger);
+            isRunning = await ExecuteCommand(input, taskManager);
             Console.WriteLine();
         }
     }
